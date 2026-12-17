@@ -526,14 +526,25 @@ footer .small{width:100%;border-top:1px solid #ffffff22;padding-top:20px;font-si
     const ref = `KS-${pad(d.getDate())}${pad(d.getMonth() + 1)}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
     const name = $('#name').value.trim(), date = $('#date').value, notes = $('#notes').value.trim();
     const total = box.reduce((s,l) => s + l.q * PRICE[l.t], 0);
+    const dozens = box.reduce((s,l) => s + l.q, 0);
+    const nice = v => { const [y,m,dd] = v.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-ZA', {weekday:'long', day:'numeric', month:'long', year:'numeric'}); };
     const msg = [
-      `Hi Kayla! New order ${ref}`,
-      ...box.map(l => `• ${l.q} dozen ${FLAVOURS[l.f].n} (${l.t}) – ${rands(l.q * PRICE[l.t])}`),
-      `Estimated total: ${rands(total)}`,
-      `${get}${date ? ' by ' + date : ''}`,
-      name && `Name: ${name}`,
-      notes && `Notes: ${notes}`
-    ].filter(Boolean).join('\n');
+      `*KAYLA'S SAMOOSAS – NEW ORDER*`,
+      `Order no: *${ref}*`,
+      '',
+      `Hi Kayla, I'd like to place the following order:`,
+      '',
+      ...box.map(l => `• ${l.q} dozen ${FLAVOURS[l.f].n} (${l.t.toLowerCase()}) – ${rands(l.q * PRICE[l.t])}`),
+      '',
+      `*Total: ${rands(total)}* (${dozens} dozen, ${dozens * 12} samoosas)`,
+      '',
+      `*Details*`,
+      `Name: ${name || '–'}`,
+      `${get === 'Delivery' ? 'Delivery' : 'Collection'}${date ? ` on ${nice(date)}` : ', date to be confirmed'}`,
+      ...(notes ? [`Notes: ${notes}`] : []),
+      '',
+      `Please confirm my order and send your payment details. Thank you!`
+    ].join('\n');
     e.currentTarget.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
     $('#ref').innerHTML = `Your order number<b>${ref}</b>Your order has opened in WhatsApp, addressed to Kayla (074 028 3532). Just tap send there. Keep this number handy to track your order.`;
     $('#ref').classList.add('on');
